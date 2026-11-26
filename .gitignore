@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+data/
+work/
+desktop/bin/
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.log
