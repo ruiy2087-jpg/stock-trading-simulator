@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b111c">
+  <title>炒股模拟器</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div><strong data-i18n>炒股模拟器</strong><small data-i18n>股票与 ETF</small></div>
+    </div>
+    <nav class="markets" aria-label="市场" data-i18n-label>
+      <button class="market on" data-market="CN"><b>CN</b><span data-i18n>A 股</span></button>
+      <button class="market" data-market="HK"><b>HK</b><span data-i18n>港股</span></button>
+      <button class="market" data-market="US"><b>US</b><span data-i18n>美股</span></button>
+    </nav>
+    <div class="header-actions">
+      <button type="button" class="header-action" id="refresh-button">
+        <span class="refresh-icon" aria-hidden="true">↻</span> <span id="refresh-label">刷新行情</span>
+      </button>
+      <button type="button" class="header-action" id="wallet-link">
+        <span class="wallet-icon" aria-hidden="true"></span><span data-i18n>钱包与流水</span>
+      </button>
+      <button type="button" class="header-action language-toggle" id="language-toggle" aria-label="切换到英文">English</button>
+    </div>
+  </header>
+  <main>
+    <section class="summary" aria-label="市场与钱包" data-i18n-label>
+      <div class="summary-top">
+        <div class="market-title"><h1 id="market-title">A 股</h1><span class="market-state" id="market-state">正在连接</span></div>
+        <div class="market-clock" id="market-clock">—</div>
+      </div>
+      <div class="wallet-row">
+        <div class="wallet-metric equity"><span><span data-i18n>账户总资产</span> <small id="currency">CNY</small></span><strong id="equity">—</strong></div>
+        <div class="wallet-metric"><span data-i18n>可用资金</span><strong id="available">—</strong></div>
+        <div class="wallet-metric"><span data-i18n>现金余额</span><strong id="cash">—</strong></div>
+        <div class="wallet-metric"><span data-i18n>委托冻结</span><strong id="frozen">—</strong></div>
+        <div class="wallet-metric"><span data-i18n>持仓市值</span><strong id="market-value">—</strong></div>
+        <div class="wallet-metric"><span data-i18n>累计盈亏</span><strong id="pnl">—</strong></div>
+      </div>
+    </section>
+    <div class="workstation">
+      <aside class="panel watch" aria-label="证券自选" data-i18n-label>
+        <div class="panel-heading"><h2 data-i18n>自选行情</h2><span class="muted" id="watch-count"></span></div>
+        <div class="search-wrap">
+          <label class="search"><span class="magnifier" aria-hidden="true"></span><input id="search" placeholder="搜索名称 / 代码" autocomplete="off" aria-label="搜索证券名称或代码" data-i18n-label data-i18n-placeholder></label>
+          <div class="search-results" id="search-results" hidden></div>
+        </div>
+        <div class="watch-head"><span data-i18n>名称 / 代码</span><span><span data-i18n>最新价</span><br><span data-i18n>涨跌幅</span></span></div>
+        <div id="watch" class="watch-rows"><p class="empty">正在获取行情…</p></div>
+        <div class="watch-footer" id="watch-footer">报价来源 · 腾讯证券</div>
+      </aside>
+      <div class="middle">
+        <section class="panel chart-panel">
+          <div class="security-top">
+            <div>
+              <div class="security-title"><h2 id="security-name">—</h2><span id="security-code" class="code"></span><button id="star" class="star" aria-label="添加到自选" title="添加到自选">☆</button></div>
+              <div class="security-price"><strong id="last">—</strong><span id="quote-change">—</span></div>
+            </div>
+            <div class="quote-source" id="quote-source">等待行情</div>
+          </div>
+          <dl class="quote-stats">
+            <div><dt data-i18n>今开</dt><dd id="open">—</dd></div>
+            <div><dt data-i18n>最高</dt><dd id="high">—</dd></div>
+            <div><dt data-i18n>最低</dt><dd id="low">—</dd></div>
+            <div><dt data-i18n>昨收</dt><dd id="prev">—</dd></div>
+            <div><dt data-i18n>成交额</dt><dd id="amount">—</dd></div>
+          </dl>
+          <div class="chart-tools"><div class="segmented" aria-label="图表周期" data-i18n-label>
+            <button data-period="intraday" data-i18n>分时</button><button data-period="5m" data-i18n>5 分钟</button>
+            <button class="on" data-period="day" data-i18n>日 K</button><button data-period="week" data-i18n>周 K</button>
+          </div><span id="bar-source" class="muted">未复权</span></div>
+          <div id="chart-wrap" class="chart-wrap">
+            <canvas id="chart" aria-label="历史行情价格与成交量图" data-i18n-label></canvas>
+            <p class="chart-empty" id="chart-empty">正在加载行情图表…</p>
+          </div>
+          <div id="bar-inspect" class="chart-inspect">—</div>
+        </section>
+        <section class="panel activity" id="activity">
+          <div class="activity-head">
+            <div class="activity-tabs" aria-label="交易记录" data-i18n-label>
+              <button data-tab="positions" class="on" data-i18n>当前持仓</button><button data-tab="orders" data-i18n>全部委托</button>
+              <button data-tab="fills" data-i18n>成交记录</button><button data-tab="ledger" data-i18n>钱包流水</button>
+            </div>
+            <span class="muted" id="account-note">本地模拟账户</span>
+          </div>
+          <div id="activity-body" class="table-wrap"></div>
+        </section>
+      </div>
+      <aside class="right">
+        <section class="panel depth">
+          <div class="panel-heading depth-heading">
+            <div class="activity-tabs" aria-label="成交信息" data-i18n-label><button class="on" data-depth="book" data-i18n>盘口</button><button data-depth="tape" data-i18n>成交明细</button></div>
+            <span class="muted" id="depth-source"></span>
+          </div>
+          <div id="depth-body" class="depth-body"><p class="empty">正在获取盘口…</p></div>
+        </section>
+        <section class="panel order" id="order-panel">
+          <div class="panel-heading"><h2 data-i18n>委托下单</h2><span class="muted" id="order-code">—</span></div>
+          <div class="side-switch" aria-label="交易方向" data-i18n-label><button data-side="BUY" class="on" data-i18n>买入</button><button data-side="SELL" data-i18n>卖出</button></div>
+          <form id="ticket">
+            <label><span data-i18n>委托类型</span><select id="order-type"><option value="LIMIT" data-i18n>当日限价</option><option value="MARKET" data-i18n>保护市价</option></select></label>
+            <label id="price-row"><span data-i18n>委托价格</span><div class="input-unit"><input id="order-price" inputmode="decimal" placeholder="输入限价" data-i18n-placeholder required><span id="price-currency">CNY</span></div></label>
+            <label><span data-i18n>委托数量</span><div class="input-unit"><input id="order-qty" inputmode="numeric" placeholder="输入数量" data-i18n-placeholder required><span id="quantity-unit">股</span></div></label>
+            <div class="ticket-details"><span id="lot-info">—</span><span id="ticket-funds">—</span></div>
+            <div class="ticket-details estimate"><span data-i18n>预估委托金额</span><strong id="estimated">—</strong></div>
+            <p id="trade-note" class="ticket-note"></p>
+            <button id="submit-order" type="submit" class="order-button">买入</button>
+          </form>
+        </section>
+      </aside>
+    </div>
+    <footer><span data-i18n>本地模拟账户</span><span id="footer-status"></span></footer>
+  </main>
+  <dialog id="confirmation">
+    <div class="dialog-content"><h2 data-i18n>确认模拟委托</h2><div id="confirm-body"></div>
+      <div class="dialog-actions"><button type="button" id="back" data-i18n>返回修改</button><button type="button" id="confirm" data-i18n>提交委托</button></div>
+    </div>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
